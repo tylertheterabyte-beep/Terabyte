@@ -18,7 +18,7 @@ except ImportError:
 load_dotenv()
 APP_NAME = "Terabyte"
 # Use Google's current stable Gemini Flash model; older 2.5 endpoints are retired.
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()\n# Upgrade any old local 2.5 setting so existing .env files use a supported newer model.\nif MODEL.startswith("gemini-2.5"):\n    MODEL = "gemini-3.8-flash"
 SYSTEM_PROMPT = (
     "You are Terabyte, a capable, polite personal AI assistant. "
     "Use clear British English. Be concise, practical, and honest. "
