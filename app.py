@@ -1,4 +1,4 @@
-"""Terabyte - a starter Windows desktop AI assistant."""
+"""Terabyte - a starter Windows desktop AI assistant powered by Google Gemini."""
 from __future__ import annotations
 
 import os
@@ -7,7 +7,8 @@ import tkinter as tk
 from tkinter import messagebox, scrolledtext
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
 try:
     import pyttsx3
@@ -16,7 +17,7 @@ except ImportError:
 
 load_dotenv()
 APP_NAME = "Terabyte"
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 SYSTEM_PROMPT = (
     "You are Terabyte, a capable, polite personal AI assistant. "
     "Use clear British English. Be concise, practical, and honest. "
@@ -31,7 +32,7 @@ class TerabyteApp:
         self.root.geometry("900x650")
         self.root.minsize(650, 480)
         self.client = None
-        self.history = [{"role": "system", "content": SYSTEM_PROMPT}]
+        self.history: list[dict[str, str]] = []
         self.voice = None
         if pyttsx3:
             try:
@@ -81,15 +82,15 @@ class TerabyteApp:
         self._append("TERABYTE", "Systems ready. Enter a message to begin.")
 
     def _load_client(self):
-        key = os.getenv("OPENAI_API_KEY")
-        if not key:
-            self.status.config(text="API key missing — add it to the .env file.")
+        key = os.getenv("GEMINI_API_KEY")
+        if not key or key == "your_gemini_api_key_here":
+            self.status.config(text="Gemini API key missing — add it to the .env file.")
             return
         try:
-            self.client = OpenAI(api_key=key)
-            self.status.config(text=f"Connected configuration loaded • Model: {MODEL}")
+            self.client = genai.Client(api_key=key)
+            self.status.config(text=f"Gemini connected • Model: {MODEL}")
         except Exception as exc:
-            self.status.config(text=f"Could not initialise API client: {exc}")
+            self.status.config(text=f"Could not initialise Gemini: {exc}")
 
     def _append(self, speaker: str, text: str):
         self.chat.configure(state="normal")
@@ -104,8 +105,9 @@ class TerabyteApp:
             return
         if not self.client:
             messagebox.showwarning(
-                "API key required",
-                "Open the .env file, add your OpenAI API key, save it, then restart Terabyte."
+                "Gemini API key required",
+                "Open the .env file, add your Gemini API key after GEMINI_API_KEY=, "
+                "save it, then restart Terabyte."
             )
             return
         self.entry.delete(0, tk.END)
@@ -117,15 +119,20 @@ class TerabyteApp:
 
     def _ask(self):
         try:
-            response = self.client.chat.completions.create(
-                model=MODEL,
-                messages=self.history,
+            transcript = "\n\n".join(
+                ("User: " if item["role"] == "user" else "Terabyte: ") + item["content"]
+                for item in self.history
             )
-            answer = response.choices[0].message.content or "I couldn't generate a response."
+            response = self.client.models.generate_content(
+                model=MODEL,
+                contents=transcript,
+                config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT),
+            )
+            answer = response.text or "I couldn't generate a response."
             self.history.append({"role": "assistant", "content": answer})
             self.root.after(0, self._reply, answer)
         except Exception as exc:
-            self.root.after(0, self._reply, f"Connection error: {exc}")
+            self.root.after(0, self._reply, f"Gemini connection error: {exc}")
 
     def _reply(self, answer: str):
         self._append("TERABYTE", answer)
