@@ -22,7 +22,7 @@ The setup script installs the packages in `requirements.txt` and starts Terabyte
 
 ## Model and costs
 
-The default model is `gemini-2.5-flash`. You can change it using `GEMINI_MODEL` in `.env`. Gemini API availability, free usage limits, and pricing depend on Google's current plan, region, and usage. Check [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) before relying on a free tier.
+The default model is `gemini-3.8-flash`, Google's current stable Flash model. You can change it using `GEMINI_MODEL` in `.env`. API availability, free usage limits, and pricing depend on Google's current plan, region, and usage. Check [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) before relying on a free tier.
 
 ## Security
 
