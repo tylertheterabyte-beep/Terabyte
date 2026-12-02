@@ -2,8 +2,8 @@
 setlocal
 cd /d "%~dp0"
 echo.
-echo  TERABYTE - Windows Setup
-echo  -----------------------
+echo  TERABYTE - Automatic Update and Startup
+echo  --------------------------------------
 where py >nul 2>nul
 if errorlevel 1 (
   echo Python was not found. Install Python 3.11 or newer from https://www.python.org/downloads/
@@ -16,8 +16,9 @@ if not exist ".venv\Scripts\python.exe" (
   py -3 -m venv .venv
   if errorlevel 1 goto failed
 )
+echo Checking for Terabyte updates...
+".venv\Scripts\python.exe" updater.py
 echo Installing required packages...
-".venv\Scripts\python.exe" -m pip install --upgrade pip
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto failed
 if not exist ".env" (
