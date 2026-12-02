@@ -32,7 +32,7 @@ if not exist ".env" (
 echo Starting Terabyte...
 ".venv\Scripts\python.exe" app.py
 if errorlevel 1 goto failed
-exit /b 1
+exit /b 0
 :failed
 echo.
 echo Setup or launch failed. Check the message above.
