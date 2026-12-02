@@ -23,7 +23,7 @@ if errorlevel 1 goto failed
 if not exist ".env" (
   copy ".env.example" ".env" >nul
   echo.
-  echo Created .env. Open it and replace your_api_key_here with your API key.
+  echo Created .env. Add your private Google Gemini key after GEMINI_API_KEY=.
   echo Then run this file again.
   start notepad ".env"
   pause
@@ -32,7 +32,7 @@ if not exist ".env" (
 echo Starting Terabyte...
 ".venv\Scripts\python.exe" app.py
 if errorlevel 1 goto failed
-exit /b 0
+exit /b 1
 :failed
 echo.
 echo Setup or launch failed. Check the message above.
